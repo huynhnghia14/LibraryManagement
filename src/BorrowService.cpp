@@ -76,6 +76,7 @@ Result BorrowService::borrow(const std::string& cmnd, const std::string& isbn, c
     --b->available;                                  // sửa trực tiếp bản ghi trong cây AVL
     lib.tickets.pushBack(t);
     addTransaction(TRANS_BORROW, t, date, 0);
+    lib.addHistoryEdges(cmnd, isbn);                 // cạnh loại 1 trong đồ thị sách
     lib.markDirty();
     Logger::log("BORROW", std::string(t.id) + " cmnd=" + cmnd + " isbn=" + isbn);
     if (ticketId) *ticketId = t.id;

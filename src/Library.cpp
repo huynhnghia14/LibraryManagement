@@ -25,6 +25,9 @@ void Library::clearAll() {
     readers.clear();
     tickets.clear();
     history.clear();
+    bookGraph.clear();
+    vertexOf.clear();
+    byCategory.clear();
 }
 
 LoadStatus Library::load(std::string& error) {
@@ -61,6 +64,7 @@ LoadStatus Library::load(std::string& error) {
 void Library::rebuildIndexes() {
     byTitle.clear();
     books.inorder([&](const std::string& isbn, Book& b) { byTitle.insert(Utils::normalize(b.title), isbn); });
+    rebuildGraph();
 
     nextTicketNo = 1;
     tickets.forEach([&](const BorrowTicket& t) {
@@ -130,4 +134,88 @@ bool Library::restore(const std::string& backupName, std::string& error) {
 
 DynamicArray<std::string> Library::listBackups() const {
     return FileStorage::listSubdirs(path("backup"));
+}
+
+// Thêm đỉnh cho sách và nối cạnh loại 0 với mọi sách cùng thể loại (tra nhanh qua byCategory)
+static void addBookVertex(Library& lib, const Book& b) {
+    int u = lib.bookGraph.addVertex(b.isbn);
+    lib.vertexOf.insert(b.isbn, u);
+    std::string cat = Utils::normalize(b.category);
+    DynamicArray<int>* same = lib.byCategory.find(cat);
+    if (!same) {
+        lib.byCategory.insert(cat, DynamicArray<int>());
+        same = lib.byCategory.find(cat);
+    }
+    for (int i = 0; i < same->size(); ++i) lib.bookGraph.addEdge(u, (*same)[i], EDGE_SAME_CATEGORY);
+    same->pushBack(u);
+}
+
+void Library::indexBook(const Book& b) {
+    byTitle.insert(Utils::normalize(b.title), b.isbn);
+    addBookVertex(*this, b);
+}
+
+void Library::unindexBook(const Book& b) {
+    byTitle.remove(Utils::normalize(b.title), b.isbn);
+    int* u = vertexOf.find(b.isbn);
+    if (!u) return;
+    bookGraph.removeVertex(*u);
+    DynamicArray<int>* same = byCategory.find(Utils::normalize(b.category));
+    if (same) {
+        for (int i = 0; i < same->size(); ++i) {
+            if ((*same)[i] == *u) {
+                same->removeAt(i);
+                break;
+            }
+        }
+    }
+    vertexOf.remove(b.isbn);
+}
+
+// Dựng lại toàn bộ đồ thị: đỉnh theo thứ tự ISBN, cạnh thể loại, cạnh lịch sử mượn
+void Library::rebuildGraph() {
+    bookGraph.clear();
+    vertexOf.clear();
+    byCategory.clear();
+    books.inorder([&](const std::string&, Book& b) { addBookVertex(*this, b); });
+
+    // mỗi độc giả: danh sách các sách (khác nhau) đã mượn -> nối từng cặp, trọng số cộng dồn
+    HashTable<std::string, DynamicArray<int> > borrowed;
+    for (int i = 0; i < history.size(); ++i) {
+        const Transaction& tr = history[i];
+        int* v = tr.type == TRANS_BORROW ? vertexOf.find(tr.isbn) : nullptr;
+        if (!v) continue;
+        DynamicArray<int>* list = borrowed.find(tr.cmnd);
+        if (!list) {
+            borrowed.insert(tr.cmnd, DynamicArray<int>());
+            list = borrowed.find(tr.cmnd);
+        }
+        bool seen = false;
+        for (int k = 0; k < list->size() && !seen; ++k) seen = (*list)[k] == *v;
+        if (seen) continue;
+        for (int k = 0; k < list->size(); ++k) bookGraph.addEdge(*v, (*list)[k], EDGE_SAME_READER);
+        list->pushBack(*v);
+    }
+}
+
+void Library::addHistoryEdges(const std::string& cmnd, const std::string& isbn) {
+    int* v = vertexOf.find(isbn);
+    if (!v) return;
+    DynamicArray<int> others;
+    int sameBook = 0;
+    for (int i = 0; i < history.size(); ++i) {
+        const Transaction& tr = history[i];
+        if (tr.type != TRANS_BORROW || cmnd != tr.cmnd) continue;
+        if (isbn == tr.isbn) {
+            ++sameBook;
+            continue;
+        }
+        int* u = vertexOf.find(tr.isbn);
+        if (!u) continue;
+        bool seen = false;
+        for (int k = 0; k < others.size() && !seen; ++k) seen = others[k] == *u;
+        if (!seen) others.pushBack(*u);
+    }
+    if (sameBook > 1) return;                        // đã mượn cuốn này trước đây -> cạnh đã được tính
+    for (int k = 0; k < others.size(); ++k) bookGraph.addEdge(*v, others[k], EDGE_SAME_READER);
 }

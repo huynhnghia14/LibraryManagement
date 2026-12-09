@@ -1,6 +1,6 @@
 # Makefile – LibraryManagement (C++11)
 CXX      := g++
-CXXFLAGS := -std=c++11 -Wall -Wextra -Iinclude
+CXXFLAGS := -std=c++11 -Wall -Wextra -Iinclude -MMD -MP
 SRC_DIR  := src
 BIN_DIR  := bin
 TEST_DIR := tests
@@ -43,5 +43,8 @@ bench: $(BIN_DIR)/benchmark
 
 clean:
 	rm -rf $(BIN_DIR)
+
+# Tự biên dịch lại .cpp khi header mà nó #include thay đổi
+-include $(OBJS:.o=.d) $(TEST_BINS:=.d)
 
 .PHONY: all run test bench clean

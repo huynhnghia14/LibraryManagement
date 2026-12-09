@@ -38,7 +38,7 @@ Result BookService::addBook(const Book& b) {
     Result v = validate(b);
     if (!v.ok) return v;
     if (!lib.books.insert(b.isbn, b)) return Result::fail(std::string("Da ton tai sach co ISBN ") + b.isbn);
-    lib.byTitle.insert(Utils::normalize(b.title), b.isbn);
+    lib.indexBook(b);
     lib.markDirty();
     return Result::success(std::string("Da them sach ") + b.isbn);
 }
@@ -58,11 +58,13 @@ Result BookService::editBook(const std::string& isbn, const Book& updated) {
     if (!v.ok) return v;
 
     std::string oldKey = Utils::normalize(cur->title), newKey = Utils::normalize(b.title);
+    bool categoryChanged = Utils::normalize(cur->category) != Utils::normalize(b.category);
     if (oldKey != newKey) {                            // đổi tên -> cập nhật chỉ mục BST
         lib.byTitle.remove(oldKey, isbn);
         lib.byTitle.insert(newKey, isbn);
     }
     *cur = b;
+    if (categoryChanged) lib.rebuildGraph();           // đổi thể loại -> nối lại cạnh thể loại
     lib.markDirty();
     return Result::success("Da cap nhat sach " + isbn);
 }
@@ -72,7 +74,7 @@ Result BookService::removeBook(const std::string& isbn) {
     if (!cur) return Result::fail("Khong tim thay sach co ISBN " + isbn);
     if (cur->available < cur->quantity) return Result::fail("Sach dang duoc muon, khong the xoa");
 
-    lib.byTitle.remove(Utils::normalize(cur->title), isbn);
+    lib.unindexBook(*cur);
     lib.books.remove(isbn);
     lib.markDirty();
     return Result::success("Da xoa sach " + isbn);

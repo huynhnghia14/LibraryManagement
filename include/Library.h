@@ -13,6 +13,7 @@
 #include "LinkedList.h"
 #include "DynamicArray.h"
 #include "FileStorage.h"
+#include "Graph.h"
 
 // Gom toàn bộ CTDL của chương trình (facade) và việc nạp / lưu / sao lưu dữ liệu.
 // Logic nghiệp vụ nằm trong các Service.
@@ -28,6 +29,9 @@ public:
     HashTable<std::string, Reader>    readers;      // CMND -> độc giả
     LinkedList<BorrowTicket>          tickets;      // mọi phiếu mượn theo thứ tự lập
     DynamicArray<Transaction>         history;      // lịch sử giao dịch (chỉ thêm vào cuối)
+    Graph                             bookGraph;    // đỉnh = sách; cạnh cùng thể loại / cùng độc giả mượn
+    HashTable<std::string, int>       vertexOf;     // ISBN -> đỉnh trong bookGraph
+    HashTable<std::string, DynamicArray<int> > byCategory;   // thể loại (chuẩn hóa) -> các đỉnh
     Config                            config;
 
     long nextTicketNo;
@@ -43,7 +47,13 @@ public:
     bool backup(const Date& today);                 // data/backup/YYYY-MM-DD/
     bool restore(const std::string& backupName, std::string& error);
     DynamicArray<std::string> listBackups() const;
-    void rebuildIndexes();                          // dựng lại BST và bộ đếm mã sau khi nạp
+    void rebuildIndexes();                          // dựng lại BST, đồ thị và bộ đếm mã sau khi nạp
+
+    // Cập nhật các chỉ mục phụ khi thêm / xóa / sửa sách (gọi từ BookService)
+    void indexBook(const Book& b);
+    void unindexBook(const Book& b);
+    void rebuildGraph();
+    void addHistoryEdges(const std::string& cmnd, const std::string& isbn);   // sau mỗi lần mượn
     void markDirty() { dirty = true; }
 };
 

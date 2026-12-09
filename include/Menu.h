@@ -6,6 +6,8 @@
 #include "BookService.h"
 #include "ReaderService.h"
 #include "BorrowService.h"
+#include "StatisticsService.h"
+#include "RecommendService.h"
 
 // Menu chính và các menu con; mỗi mục: nhập -> gọi Service -> hiển thị Result
 class Menu {
@@ -13,6 +15,8 @@ class Menu {
     BookService   bookSvc;
     ReaderService readerSvc;
     BorrowService borrowSvc;
+    StatisticsService statsSvc;
+    RecommendService  recommendSvc;
 
     // Quản lý sách (MenuBook.cpp)
     void bookMenu();
@@ -49,8 +53,19 @@ class Menu {
     void printTicketHeader();
     void printTicket(const BorrowTicket& t);
 
+    // Thống kê và gợi ý (MenuStats.cpp)
     void statsMenu();
+    void byMonthUI();
+    void byCategoryUI();
+    void byReaderUI(bool top10Only);
+    void topBooksUI();
+    void exportReportUI();
     void recommendMenu();
+    void sameCategoryUI();
+    void relatedUI();
+    void groupsUI();
+    void printSuggestions(const DynamicArray<Suggestion>& list, const char* scoreLabel);
+
     // Hệ thống (MenuSystem.cpp)
     void systemMenu();
     void backupUI();

@@ -7,6 +7,8 @@
 #include "BookService.h"
 #include "ReaderService.h"
 #include "BorrowService.h"
+#include "StatisticsService.h"
+#include "RecommendService.h"
 #include "Menu.h"
 #include "Utils.h"
 #include "Result.h"

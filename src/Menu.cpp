@@ -11,7 +11,7 @@ int showMenu(const std::string& title, const char* const items[], int n) {
     return UI::inputInt("Chon [0-" + std::to_string(n) + "]: ", 0, n);
 }
 
-Menu::Menu(Library& l) : lib(l), bookSvc(l), readerSvc(l), borrowSvc(l) {}
+Menu::Menu(Library& l) : lib(l), bookSvc(l), readerSvc(l), borrowSvc(l), statsSvc(l), recommendSvc(l) {}
 
 void Menu::commit(const Result& r) {
     UI::printResult(r);
@@ -42,20 +42,4 @@ void Menu::run() {
     UI::printMessage("Tam biet!", true);
 }
 
-void Menu::statsMenu() {
-    static const char* const ITEMS[] = {
-        "1. Luot muon theo thang", "2. Luot muon theo the loai", "3. Luot muon theo doc gia",
-        "4. Top 10 sach", "5. Top 10 doc gia", "6. Xuat bao cao .txt / .csv"
-    };
-    while (showMenu("THONG KE - BAO CAO", ITEMS, 6) > 0) notImplemented(7);
-}
-
-void Menu::recommendMenu() {
-    static const char* const ITEMS[] = {
-        "1. Goi y cung the loai (BFS)", "2. Lien quan theo lich su muon",
-        "3. Autocomplete ten sach (Trie)", "4. Demo & so sanh Trie"
-    };
-    int c;
-    while ((c = showMenu("GOI Y - TIM KIEM NANG CAO", ITEMS, 4)) > 0) notImplemented(c <= 2 ? 7 : 8);
-}
 
