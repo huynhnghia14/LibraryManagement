@@ -5,12 +5,14 @@
 #include "Library.h"
 #include "BookService.h"
 #include "ReaderService.h"
+#include "BorrowService.h"
 
 // Menu chính và các menu con; mỗi mục: nhập -> gọi Service -> hiển thị Result
 class Menu {
     Library&      lib;
     BookService   bookSvc;
     ReaderService readerSvc;
+    BorrowService borrowSvc;
 
     // Quản lý sách (MenuBook.cpp)
     void bookMenu();
@@ -37,7 +39,16 @@ class Menu {
     void printReaderHeader();
     void printReader(const Reader& r);
 
+    // Mượn – trả sách (MenuBorrow.cpp)
     void borrowMenu();
+    bool inputDateOrToday(const std::string& label, Date& out);
+    void borrowUI();
+    void returnUI();
+    void listActiveUI(bool overdueOnly);
+    void historyUI();
+    void printTicketHeader();
+    void printTicket(const BorrowTicket& t);
+
     void statsMenu();
     void recommendMenu();
     // Hệ thống (MenuSystem.cpp)

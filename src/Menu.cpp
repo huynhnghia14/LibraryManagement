@@ -11,7 +11,7 @@ int showMenu(const std::string& title, const char* const items[], int n) {
     return UI::inputInt("Chon [0-" + std::to_string(n) + "]: ", 0, n);
 }
 
-Menu::Menu(Library& l) : lib(l), bookSvc(l), readerSvc(l) {}
+Menu::Menu(Library& l) : lib(l), bookSvc(l), readerSvc(l), borrowSvc(l) {}
 
 void Menu::commit(const Result& r) {
     UI::printResult(r);
@@ -40,14 +40,6 @@ void Menu::run() {
         }
     }
     UI::printMessage("Tam biet!", true);
-}
-
-void Menu::borrowMenu() {
-    static const char* const ITEMS[] = {
-        "1. Lap phieu muon", "2. Tra sach (tinh phat)", "3. Phieu dang muon",
-        "4. Phieu qua han", "5. Lich su giao dich"
-    };
-    while (showMenu("MUON - TRA SACH", ITEMS, 5) > 0) notImplemented(6);
 }
 
 void Menu::statsMenu() {

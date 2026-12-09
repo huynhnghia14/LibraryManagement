@@ -3,6 +3,7 @@
 #include "UI.h"
 #include "Logger.h"
 #include "Exporter.h"
+#include "BorrowService.h"
 
 #include <iostream>
 
@@ -15,6 +16,7 @@ namespace {
         UI::printMessage("Chua co du lieu, nap du lieu mau tu " + sample, true);
         UI::printResult(Exporter::importBooksTxt(lib, sample + "books.txt"));
         UI::printResult(Exporter::importReadersTxt(lib, sample + "readers.txt"));
+        UI::printResult(Exporter::importTicketsTxt(lib, sample + "tickets.txt"));
         if (!lib.save()) UI::printMessage("Khong ghi duoc du lieu ra thu muc " + lib.dir(), false);
     }
 
@@ -49,6 +51,11 @@ int main() {
         return 1;
     }
     UI::setColor(lib.config.useColor);
+    int overdue = BorrowService(lib).refreshOverdue(Date::today());     // FR-L-05
+    if (overdue > 0) {
+        UI::printMessage(std::to_string(overdue) + " phieu vua chuyen sang qua han", false);
+        lib.save();
+    }
     std::cout << "Da nap " << lib.books.size() << " sach, " << lib.readers.size() << " doc gia, "
               << lib.tickets.size() << " phieu muon.\n";
 

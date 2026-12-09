@@ -79,6 +79,8 @@ Result ReaderService::lockReader(const std::string& cmnd, bool locked) {
 
 Result ReaderService::removeReader(const std::string& cmnd) {
     if (!lib.readers.find(cmnd)) return Result::fail("Khong tim thay doc gia co CMND " + cmnd);
+    int active = lib.tickets.countIf([&](const BorrowTicket& t) { return cmnd == t.cmnd && t.status != TICKET_RETURNED; });
+    if (active > 0) return Result::fail("Doc gia con " + std::to_string(active) + " cuon chua tra, khong the xoa");
     lib.readers.remove(cmnd);
     lib.markDirty();
     return Result::success("Da xoa doc gia " + cmnd);

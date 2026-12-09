@@ -6,6 +6,7 @@
 #include "Exporter.h"
 #include "BookService.h"
 #include "ReaderService.h"
+#include "BorrowService.h"
 #include "Menu.h"
 #include "Utils.h"
 #include "Result.h"

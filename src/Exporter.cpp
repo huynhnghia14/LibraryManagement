@@ -1,6 +1,7 @@
 #include "Exporter.h"
 #include "BookService.h"
 #include "ReaderService.h"
+#include "BorrowService.h"
 #include "Logger.h"
 #include "Utils.h"
 
@@ -59,6 +60,26 @@ Result Exporter::importReadersTxt(Library& lib, const std::string& path) {
         return svc.addReader(svc.makeReader(p[0], p[1], p[2], p[3], atoi(p[4].c_str()), reg));
     });
     Logger::log("IMPORT_READERS", path, r.ok);
+    return r;
+}
+
+// Mỗi dòng lập phiếu qua BorrowService (kiểm tra đủ ràng buộc), có ngày trả thì trả luôn
+Result Exporter::importTicketsTxt(Library& lib, const std::string& path) {
+    BorrowService svc(lib);
+    Result r = importLines(path, 4, [&](const std::string* p) -> Result {
+        Date borrowDate, returnDate;
+        if (!Date::parse(p[2], borrowDate)) return Result::fail("ngay muon khong hop le");
+        std::string id;
+        Result b = svc.borrow(p[0], p[1], borrowDate, &id);
+        if (!b.ok || p[3].empty()) return b;
+        if (!Date::parse(p[3], returnDate)) return Result::fail("ngay tra khong hop le");
+        return svc.returnBook(id, returnDate);
+    });
+    // dữ liệu nhập theo từng phiếu (mượn rồi trả ngay) -> sắp lại lịch sử theo ngày, đánh số lại
+    lib.history.sort([](const Transaction& a, const Transaction& b) { return a.date < b.date; });
+    for (int i = 0; i < lib.history.size(); ++i) lib.history[i].id = i + 1;
+    lib.nextTransId = lib.history.size() + 1;
+    Logger::log("IMPORT_TICKETS", path, r.ok);
     return r;
 }
 
