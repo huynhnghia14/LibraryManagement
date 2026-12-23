@@ -8,7 +8,7 @@
 #include <cstdio>
 #include <iostream>
 
-const std::string DIR = "bin/test_data";
+const std::string DIR = "bin/storage_data";
 
 void cleanDir() {
     FileStorage::makeDir(DIR);

@@ -185,7 +185,7 @@ void Menu::relatedUI() {
         std::cout << "Doc gia muon \"" << b->title << "\" cung thuong muon:\n";
         printSuggestions(recommendSvc.byHistoryOfBook(isbn), "Cung muon");
     } else if (how == 2) {
-        std::string cmnd = UI::inputString("CMND: ", CMND_LEN);
+        std::string cmnd = session.role == ROLE_READER ? session.cmnd : UI::inputString("CMND: ", CMND_LEN);
         Reader* r = lib.readers.find(cmnd);
         if (!r) {
             UI::printMessage("Khong tim thay doc gia co CMND " + cmnd, false);

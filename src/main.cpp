@@ -4,11 +4,26 @@
 #include "Logger.h"
 #include "Exporter.h"
 #include "BorrowService.h"
+#include "Auth.h"
 
 #include <iostream>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace {
     const char* const DATA_DIR = "data";
+
+    // Windows: console dùng UTF-8 để hiện tiếng Việt và bật mã màu ANSI (Windows 10 trở lên)
+    void setupConsole() {
+#ifdef _WIN32
+        SetConsoleOutputCP(CP_UTF8);
+        SetConsoleCP(CP_UTF8);
+        HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+        DWORD mode = 0;
+        if (GetConsoleMode(out, &mode)) SetConsoleMode(out, mode | 0x0004);   // ENABLE_VIRTUAL_TERMINAL_PROCESSING
+#endif
+    }
 
     // Lần chạy đầu (chưa có file .dat): nạp dữ liệu mẫu từ data/sample/*.txt
     void seedSampleData(Library& lib) {
@@ -17,6 +32,8 @@ namespace {
         UI::printResult(Exporter::importBooksTxt(lib, sample + "books.txt"));
         UI::printResult(Exporter::importReadersTxt(lib, sample + "readers.txt"));
         UI::printResult(Exporter::importTicketsTxt(lib, sample + "tickets.txt"));
+        Auth::ensureDefaultAccounts(lib);
+        Auth::addAccount(lib, Auth::makeAccount("docgia", "docgia123", ROLE_READER, "079201234567"));
         if (!lib.save()) UI::printMessage("Khong ghi duoc du lieu ra thu muc " + lib.dir(), false);
     }
 
@@ -38,6 +55,7 @@ namespace {
 }
 
 int main() {
+    setupConsole();
     UI::printTitle("HE THONG QUAN LY THU VIEN");
     Library lib(DATA_DIR);
     Logger::setFile(std::string(DATA_DIR) + "/log.txt");
@@ -51,6 +69,10 @@ int main() {
         return 1;
     }
     UI::setColor(lib.config.useColor);
+    if (lib.accounts.size() == 0) {                  // dữ liệu cũ chưa có tài khoản
+        Auth::ensureDefaultAccounts(lib);
+        lib.save();
+    }
     int overdue = BorrowService(lib).refreshOverdue(Date::today());     // FR-L-05
     if (overdue > 0) {
         UI::printMessage(std::to_string(overdue) + " phieu vua chuyen sang qua han", false);

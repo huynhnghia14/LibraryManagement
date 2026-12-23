@@ -16,6 +16,7 @@ namespace UI {
     int  inputInt(const std::string& prompt, int minVal, int maxVal);
     std::string inputString(const std::string& prompt, int maxLen);       // bắt buộc nhập
     std::string inputOptional(const std::string& prompt, int maxLen);     // Enter = giữ nguyên
+    std::string inputPassword(const std::string& prompt);                // không hiện ký tự khi gõ
     bool inputDate(const std::string& prompt, Date& out);
     bool confirm(const std::string& prompt);
 

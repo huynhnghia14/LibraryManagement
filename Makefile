@@ -34,6 +34,10 @@ $(BIN_DIR)/test_%: $(TEST_DIR)/test_%.cpp $(LIB_OBJS) | $(BIN_DIR)
 test: $(TEST_BINS)
 	@for t in $(TEST_BINS); do echo "== $$t"; ./$$t || exit 1; done
 
+# Kiểm thử đầu-cuối: chạy chương trình thật với input giả lập (cần sh / Git Bash)
+e2e: $(TARGET)
+	sh $(TEST_DIR)/e2e.sh
+
 # Đo hiệu năng
 $(BIN_DIR)/benchmark: $(TEST_DIR)/benchmark.cpp $(LIB_OBJS) | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) -o $@ $^
@@ -47,4 +51,4 @@ clean:
 # Tự biên dịch lại .cpp khi header mà nó #include thay đổi
 -include $(OBJS:.o=.d) $(TEST_BINS:=.d)
 
-.PHONY: all run test bench clean
+.PHONY: all run test e2e bench clean

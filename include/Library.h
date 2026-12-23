@@ -6,6 +6,7 @@
 #include "Reader.h"
 #include "BorrowTicket.h"
 #include "Transaction.h"
+#include "Account.h"
 #include "Config.h"
 #include "AVLTree.h"
 #include "BST.h"
@@ -34,6 +35,7 @@ public:
     Graph                             bookGraph;    // đỉnh = sách; cạnh cùng thể loại / cùng độc giả mượn
     HashTable<std::string, int>       vertexOf;     // ISBN -> đỉnh trong bookGraph
     HashTable<std::string, DynamicArray<int> > byCategory;   // thể loại (chuẩn hóa) -> các đỉnh
+    HashTable<std::string, Account>   accounts;     // username -> tài khoản đăng nhập
     Config                            config;
 
     long nextTicketNo;

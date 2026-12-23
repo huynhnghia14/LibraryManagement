@@ -2,6 +2,15 @@
 #include "Utils.h"
 
 #include <iostream>
+#ifdef _WIN32
+#include <conio.h>
+#include <io.h>
+#define isatty _isatty
+#define STDIN_FILENO 0
+#else
+#include <termios.h>
+#include <unistd.h>
+#endif
 
 namespace {
     bool useColor = true;
@@ -116,6 +125,37 @@ std::string inputOptional(const std::string& prompt, int maxLen) {
         printMessage("Toi da " + std::to_string(maxLen) + " ky tu", false);
     }
     return "";
+}
+
+std::string inputPassword(const std::string& prompt) {
+    std::cout << prompt << std::flush;
+    std::string pw;
+    if (!isatty(STDIN_FILENO)) {                     // nhập từ file / pipe: đọc cả dòng
+        readLine(pw);
+        return pw;
+    }
+#ifdef _WIN32
+    int c;
+    while ((c = _getch()) != '\r' && c != '\n') {
+        if (c == '\b') {
+            if (!pw.empty()) { pw.erase(pw.size() - 1); std::cout << "\b \b"; }
+        } else {
+            pw += (char)c;
+            std::cout << '*';
+        }
+    }
+    std::cout << '\n';
+#else
+    termios oldt, newt;
+    tcgetattr(STDIN_FILENO, &oldt);
+    newt = oldt;
+    newt.c_lflag &= ~(tcflag_t)ECHO;                 // tắt hiển thị ký tự
+    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+    readLine(pw);
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+    std::cout << '\n';
+#endif
+    return pw;
 }
 
 bool inputDate(const std::string& prompt, Date& out) {

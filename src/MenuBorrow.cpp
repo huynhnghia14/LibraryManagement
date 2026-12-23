@@ -28,6 +28,8 @@ void Menu::borrowMenu() {
         int changed = borrowSvc.refreshOverdue(Date::today());              // FR-L-05
         if (changed > 0) commit(Result::success(std::to_string(changed) + " phieu vua chuyen sang qua han"));
         if ((c = showMenu("MUON - TRA SACH", ITEMS, 5)) <= 0) break;
+        bool ownView = c == 3 || c == 5;                                   // độc giả được xem phiếu / lịch sử của mình
+        if (!allow(ownView ? ACT_VIEW_OWN_TICKETS : ACT_BORROW_RETURN)) continue;
         switch (c) {
             case 1: borrowUI(); break;
             case 2: returnUI(); break;
@@ -112,7 +114,9 @@ void Menu::returnUI() {
 
 void Menu::listActiveUI(bool overdueOnly) {
     UI::printTitle(overdueOnly ? "PHIEU QUA HAN" : "PHIEU DANG MUON");
-    std::string cmnd = overdueOnly ? "" : UI::inputOptional("Loc theo CMND (Enter = tat ca): ", CMND_LEN);
+    bool readerOnly = session.role == ROLE_READER;
+    std::string cmnd = readerOnly ? session.cmnd
+                     : overdueOnly ? "" : UI::inputOptional("Loc theo CMND (Enter = tat ca): ", CMND_LEN);
     int n = 0;
     long expectedFine = 0;
     Date today = Date::today();
@@ -132,7 +136,8 @@ void Menu::listActiveUI(bool overdueOnly) {
 
 void Menu::historyUI() {
     UI::printTitle("LICH SU GIAO DICH (mang dong)");
-    std::string cmnd = UI::inputOptional("Loc theo CMND (Enter = bo qua): ", CMND_LEN);
+    bool readerOnly = session.role == ROLE_READER;
+    std::string cmnd = readerOnly ? session.cmnd : UI::inputOptional("Loc theo CMND (Enter = bo qua): ", CMND_LEN);
     std::string isbn = UI::inputOptional("Loc theo ISBN (Enter = bo qua): ", ISBN_LEN);
     Date from = {1, 1, 1900}, to = {31, 12, 2100};
     std::string s = UI::inputOptional("Tu ngay (Enter = bo qua): ", 10);

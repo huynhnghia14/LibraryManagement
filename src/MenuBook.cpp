@@ -19,6 +19,8 @@ void Menu::bookMenu() {
     };
     int c;
     while ((c = showMenu("QUAN LY SACH", ITEMS, 9)) > 0) {
+        bool write = c == 1 || c == 2 || c == 3 || c == 8 || c == 9;
+        if (!allow(write ? ACT_MANAGE_DATA : ACT_SEARCH)) continue;
         switch (c) {
             case 1: addBookUI(); break;
             case 2: editBookUI(); break;

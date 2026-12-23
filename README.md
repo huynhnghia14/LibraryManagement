@@ -24,7 +24,7 @@ Chương trình quản lý thư viện viết bằng **C++11**, giao diện cons
 LibraryManagement/
 ├── include/      # header files (.h)
 ├── src/          # source files (.cpp)
-├── data/         # file dữ liệu mẫu (.dat, .txt) và backup/
+├── data/         # config.txt, sample/ (dữ liệu mẫu .txt); khi chạy sinh *.dat, log.txt, backup/, reports/
 ├── docs/         # báo cáo (SRS.pdf, Design.pdf, ...), hình ảnh sơ đồ (images/)
 ├── tests/        # test cases, benchmark
 ├── Makefile
@@ -35,30 +35,41 @@ LibraryManagement/
 
 | Tầng | File (`include/*.h`, `src/*.cpp`) |
 |---|---|
-| Mô hình dữ liệu (struct) | `Date` `Book` `Reader` `BorrowTicket` `Transaction` `Config` `Result` |
+| Mô hình dữ liệu (struct) | `Date` `Book` `Reader` `BorrowTicket` `Transaction` `Account` `Config` `Result` |
 | Cấu trúc dữ liệu | `AVLTree` `BST` `HashTable` `LinkedList` `DynamicArray` (template) · `Graph` `Trie` |
 | Facade | `Library` – gom toàn bộ CTDL, nạp / lưu dữ liệu |
 | Nghiệp vụ | `BookService` `ReaderService` `BorrowService` `StatisticsService` `RecommendService` |
 | Lưu trữ | `FileStorage` `Logger` `Exporter` |
-| Giao diện | `Menu` `UI` `Utils` · `main.cpp` |
-
-Các module còn lại trong `docs/Design.pdf` (đăng nhập) được bổ sung theo tiến độ từng tuần (xem Checklist).
+| Giao diện | `Menu` (`Menu*.cpp`) `UI` `Auth` `Utils` · `main.cpp` |
+| Đo hiệu năng | `Benchmark` |
 
 ## Biên dịch & chạy
 
 ```bash
 make            # biên dịch -> bin/library
 make run        # chạy chương trình
-make test       # biên dịch và chạy các test trong tests/
+make test       # unit test + integration test (tests/test_*.cpp)
+make e2e        # kiểm thử đầu-cuối: chạy chương trình thật với input giả lập
+make bench      # bảng so sánh hiệu năng AVL/BST, Hash/tuần tự, Trie/BST/tuần tự
 make clean
 ```
 
-Yêu cầu: g++ hỗ trợ C++11 (hoặc Dev-C++, Code::Blocks, Visual Studio).
+Yêu cầu: g++ hỗ trợ C++11 (hoặc Dev-C++, Code::Blocks, Visual Studio – xem `docs/HuongDanSuDung.pdf`).
+Chạy chương trình tại thư mục gốc dự án. Lần chạy đầu tự nạp dữ liệu mẫu trong `data/sample/`
+(60 sách, 25 độc giả, 48 phiếu mượn).
+
+| Tài khoản | Mật khẩu | Vai trò |
+|---|---|---|
+| admin | admin123 | Admin |
+| thuthu | thuthu123 | Thủ thư |
+| docgia | docgia123 | Độc giả |
 
 ## Tài liệu
 
 - `docs/SRS.pdf` (+ `SRS.docx`) – Đặc tả yêu cầu phần mềm (Tuần 1)
 - `docs/Design.pdf` (+ `Design.docx`) – Thiết kế CTDL, sơ đồ lớp/module, menu & luồng chương trình (Tuần 2)
+- `docs/HuongDanSuDung.pdf` (+ `.docx`) – Hướng dẫn sử dụng, ảnh chụp màn hình từng chức năng (Tuần 9)
+- `docs/SoSanhHieuNang.pdf` (+ `.docx`) – Kết quả kiểm thử và bảng so sánh hiệu năng có biểu đồ (Tuần 9)
 
 ## Checklist
 
@@ -72,5 +83,5 @@ Yêu cầu: g++ hỗ trợ C++11 (hoặc Dev-C++, Code::Blocks, Visual Studio).
 | 6 | ☑ Mượn sách ☑ Trả sách ☑ Tính phạt |
 | 7 | ☑ Graph ☑ BFS/DFS ☑ Thống kê top 10 |
 | 8 | ☑ CTDL mới (Trie) ☑ Tích hợp ☑ Demo |
-| 9 | ☐ Unit test ☐ Bảng so sánh ☐ User manual |
+| 9 | ☑ Unit test ☑ Bảng so sánh ☑ User manual |
 | 10 | ☐ Báo cáo ☐ Video ☐ Slide ☐ Nộp + ký |

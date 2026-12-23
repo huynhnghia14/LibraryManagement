@@ -8,6 +8,7 @@
 #include "BorrowService.h"
 #include "StatisticsService.h"
 #include "RecommendService.h"
+#include "Auth.h"
 
 // Menu chính và các menu con; mỗi mục: nhập -> gọi Service -> hiển thị Result
 class Menu {
@@ -17,6 +18,7 @@ class Menu {
     BorrowService borrowSvc;
     StatisticsService statsSvc;
     RecommendService  recommendSvc;
+    Session           session;
 
     // Quản lý sách (MenuBook.cpp)
     void bookMenu();
@@ -74,6 +76,12 @@ class Menu {
     void backupUI();
     void restoreUI();
     void viewLogUI();
+    void accountsUI();
+    void changePasswordUI();
+    void toggleColorUI();
+
+    bool login();
+    bool allow(Action action);      // kiểm tra quyền, báo lỗi nếu không được phép
 
     void commit(const Result& r);   // in kết quả, lưu file ngay nếu dữ liệu thay đổi
     void notImplemented(int week);

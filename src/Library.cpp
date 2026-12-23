@@ -6,8 +6,8 @@
 #include <cstdlib>
 
 namespace {
-    const char* const DAT_FILES[] = {"books.dat", "readers.dat", "tickets.dat", "history.dat"};
-    const int DAT_COUNT = 4;
+    const char* const DAT_FILES[] = {"books.dat", "readers.dat", "tickets.dat", "history.dat", "accounts.dat"};
+    const int DAT_COUNT = 5;
 
     std::string isoDate(const Date& d) {
         char buf[16];
@@ -26,6 +26,7 @@ void Library::clearAll() {
     readers.clear();
     tickets.clear();
     history.clear();
+    accounts.clear();
     bookGraph.clear();
     vertexOf.clear();
     byCategory.clear();
@@ -38,11 +39,13 @@ LoadStatus Library::load(std::string& error) {
     DynamicArray<Reader> rs;
     DynamicArray<BorrowTicket> ts;
     DynamicArray<Transaction> hs;
+    DynamicArray<Account> as;
     LoadStatus st[DAT_COUNT] = {
         FileStorage::readRecords(path("books.dat"), "LIBB", bs),
         FileStorage::readRecords(path("readers.dat"), "LIBR", rs),
         FileStorage::readRecords(path("tickets.dat"), "LIBT", ts),
         FileStorage::readRecords(path("history.dat"), "LIBH", hs),
+        FileStorage::readRecords(path("accounts.dat"), "LIBA", as),
     };
     for (int i = 0; i < DAT_COUNT; ++i) {
         if (st[i] == LOAD_CORRUPT) {
@@ -57,6 +60,7 @@ LoadStatus Library::load(std::string& error) {
     for (int i = 0; i < rs.size(); ++i) readers.insert(rs[i].cmnd, rs[i]);
     for (int i = 0; i < ts.size(); ++i) tickets.pushBack(ts[i]);
     history.swap(hs);
+    for (int i = 0; i < as.size(); ++i) accounts.insert(as[i].username, as[i]);
     rebuildIndexes();
     dirty = false;
     return LOAD_OK;
@@ -85,17 +89,20 @@ bool Library::save() {
     DynamicArray<Book> bs;
     DynamicArray<Reader> rs;
     DynamicArray<BorrowTicket> ts;
+    DynamicArray<Account> as;
     bs.reserve(books.size());
     books.inorder([&](const std::string&, Book& b) { bs.pushBack(b); });     // ghi theo thứ tự ISBN
     rs.reserve(readers.size());
     readers.forEach([&](const std::string&, Reader& r) { rs.pushBack(r); });
     ts.reserve(tickets.size());
     tickets.forEach([&](const BorrowTicket& t) { ts.pushBack(t); });
+    accounts.forEach([&](const std::string&, Account& a) { as.pushBack(a); });
 
     bool ok = FileStorage::writeRecords(path("books.dat"), "LIBB", bs.raw(), bs.size()) &&
               FileStorage::writeRecords(path("readers.dat"), "LIBR", rs.raw(), rs.size()) &&
               FileStorage::writeRecords(path("tickets.dat"), "LIBT", ts.raw(), ts.size()) &&
-              FileStorage::writeRecords(path("history.dat"), "LIBH", history.raw(), history.size());
+              FileStorage::writeRecords(path("history.dat"), "LIBH", history.raw(), history.size()) &&
+              FileStorage::writeRecords(path("accounts.dat"), "LIBA", as.raw(), as.size());
     if (ok) dirty = false;
     else Logger::log("SAVE", "ghi file that bai", false);
     return ok;

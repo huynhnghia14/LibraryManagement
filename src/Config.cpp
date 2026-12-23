@@ -31,3 +31,14 @@ bool Config::load(const std::string& path) {
     fclose(f);
     return true;
 }
+
+bool Config::save(const std::string& path) const {
+    FILE* f = fopen(path.c_str(), "w");
+    if (!f) return false;
+    fprintf(f, "# Cau hinh chuong trinh (key=value)\n");
+    fprintf(f, "finePerDay=%ld\n", finePerDay);
+    fprintf(f, "maxBooksStudent=%d\nmaxBooksLecturer=%d\nmaxBooksNormal=%d\n", maxBooks[0], maxBooks[1], maxBooks[2]);
+    fprintf(f, "loanDaysStudent=%d\nloanDaysLecturer=%d\nloanDaysNormal=%d\n", loanDays[0], loanDays[1], loanDays[2]);
+    fprintf(f, "cardValidMonths=%d\nbackupKeep=%d\nuseColor=%d\nlang=%s\n", cardValidMonths, backupKeep, useColor ? 1 : 0, lang.c_str());
+    return fclose(f) == 0;
+}
