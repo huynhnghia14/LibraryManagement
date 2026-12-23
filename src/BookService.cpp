@@ -57,14 +57,12 @@ Result BookService::editBook(const std::string& isbn, const Book& updated) {
     Result v = validate(b);
     if (!v.ok) return v;
 
-    std::string oldKey = Utils::normalize(cur->title), newKey = Utils::normalize(b.title);
+    bool titleChanged = Utils::normalize(cur->title) != Utils::normalize(b.title);
     bool categoryChanged = Utils::normalize(cur->category) != Utils::normalize(b.category);
-    if (oldKey != newKey) {                            // đổi tên -> cập nhật chỉ mục BST
-        lib.byTitle.remove(oldKey, isbn);
-        lib.byTitle.insert(newKey, isbn);
-    }
+    std::string oldTitle = cur->title;
     *cur = b;
-    if (categoryChanged) lib.rebuildGraph();           // đổi thể loại -> nối lại cạnh thể loại
+    if (categoryChanged) lib.rebuildIndexes();         // đổi thể loại -> dựng lại đồ thị và Trie
+    else if (titleChanged) lib.retitleBook(isbn, oldTitle, b.title);   // cập nhật BST và Trie
     lib.markDirty();
     return Result::success("Da cap nhat sach " + isbn);
 }

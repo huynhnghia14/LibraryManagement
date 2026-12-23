@@ -14,6 +14,7 @@
 #include "DynamicArray.h"
 #include "FileStorage.h"
 #include "Graph.h"
+#include "Trie.h"
 
 // Gom toàn bộ CTDL của chương trình (facade) và việc nạp / lưu / sao lưu dữ liệu.
 // Logic nghiệp vụ nằm trong các Service.
@@ -26,6 +27,7 @@ class Library {
 public:
     AVLTree<std::string, Book>        books;        // ISBN -> sách (nguồn dữ liệu chính)
     BST<std::string, std::string>     byTitle;      // tên chuẩn hóa -> ISBN (in danh mục theo tên)
+    Trie                              titleTrie;    // tên chuẩn hóa -> đỉnh sách (autocomplete)
     HashTable<std::string, Reader>    readers;      // CMND -> độc giả
     LinkedList<BorrowTicket>          tickets;      // mọi phiếu mượn theo thứ tự lập
     DynamicArray<Transaction>         history;      // lịch sử giao dịch (chỉ thêm vào cuối)
@@ -52,6 +54,7 @@ public:
     // Cập nhật các chỉ mục phụ khi thêm / xóa / sửa sách (gọi từ BookService)
     void indexBook(const Book& b);
     void unindexBook(const Book& b);
+    void retitleBook(const std::string& isbn, const std::string& oldTitle, const std::string& newTitle);
     void rebuildGraph();
     void addHistoryEdges(const std::string& cmnd, const std::string& isbn);   // sau mỗi lần mượn
     void markDirty() { dirty = true; }

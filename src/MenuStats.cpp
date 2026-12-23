@@ -1,6 +1,9 @@
 #include "Menu.h"
 #include "UI.h"
 #include "Utils.h"
+#include "Benchmark.h"
+
+#include <chrono>
 
 #include <cstdio>
 #include <iostream>
@@ -130,8 +133,9 @@ void Menu::recommendMenu() {
         switch (c) {
             case 1: sameCategoryUI(); break;
             case 2: relatedUI(); break;
+            case 3: autocompleteUI(); break;
+            case 4: trieDemoUI(); break;
             case 5: groupsUI(); break;
-            default: notImplemented(8); break;
         }
     }
 }
@@ -212,4 +216,47 @@ void Menu::groupsUI() {
             std::cout << "  Nhom " << g + 1 << ": " << size << " sach - " << sample << (size > 3 ? "; ..." : "") << '\n';
     }
     if (type == EDGE_SAME_READER) std::cout << "(An cac sach chua tung duoc muon cung sach khac)\n";
+}
+
+// Gõ tiền tố (có dấu hay không dấu đều được), Trie trả về các sách có tên bắt đầu bằng tiền tố đó
+void Menu::autocompleteUI() {
+    UI::printTitle("TIM SACH THEO TIEN TO TEN (Trie - autocomplete)");
+    std::cout << "Nhap tien to ten sach, Enter de ket thuc.\n";
+    while (true) {
+        std::string prefix = UI::inputOptional("Tien to: ", TITLE_LEN);
+        if (prefix.empty()) break;
+        std::chrono::high_resolution_clock::time_point t0 = std::chrono::high_resolution_clock::now();
+        DynamicArray<int> ids = lib.titleTrie.idsWithPrefix(prefix, 20);
+        double ms = std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - t0).count();
+        if (ids.empty()) {
+            UI::printMessage("Khong co sach nao bat dau bang \"" + prefix + "\"", false);
+            continue;
+        }
+        printf("Co %d ket qua (%.3f ms, Trie):\n", ids.size(), ms);
+        printBookHeader();
+        for (int i = 0; i < ids.size(); ++i) {
+            Book* b = lib.books.find(lib.bookGraph.label(ids[i]));
+            if (b) printBook(*b);
+        }
+        printBookFooter();
+    }
+}
+
+void Menu::trieDemoUI() {
+    UI::printTitle("DEMO & SO SANH TRIE VOI BST VA TIM TUAN TU");
+    std::cout << "Trie hien tai: " << lib.titleTrie.words() << " ten sach, " << lib.titleTrie.nodes() << " nut, ~"
+              << lib.titleTrie.memoryBytes() / 1024 << " KB\n";
+    std::cout << "Vi du tien to \"lap\": ";
+    DynamicArray<std::string> names = lib.titleTrie.startsWith("lap", 5);
+    for (int i = 0; i < names.size(); ++i) std::cout << (i ? ", " : "") << names[i];
+    std::cout << "\n\nTong thoi gian 1000 truy van tien to (2-5 ky tu):\n";
+
+    DynamicArray<std::string> current;
+    lib.books.inorder([&](const std::string&, Book& b) { current.pushBack(Utils::normalize(b.title)); });
+    Benchmark::printTrieHeader();
+    Benchmark::trieVsOthers(current, 1000);
+    int sizes[] = {1000, 10000, 50000};
+    for (int n : sizes) Benchmark::trieVsOthers(Benchmark::makeTitles(n), 1000);
+    std::cout << "Dem: Trie O(|p|) doc san bo dem tai nut; BST O(log n + k); tuan tu O(n * |p|).\n"
+              << "Goi y: Trie O(|p| + 20 * L) gan nhu khong doi khi n tang; tuan tu phai quet tu dau den khi du 20 ket qua.\n";
 }

@@ -27,19 +27,21 @@ class BST {
         inorderRec(n->right, visit);
     }
 
-    // Chỉ đi vào nhánh có thể chứa khóa bắt đầu bằng prefix
+    // Chỉ đi vào nhánh có thể chứa khóa bắt đầu bằng prefix; dừng khi đã đủ limit kết quả (limit < 0: không giới hạn)
     template <typename F>
-    static void prefixRec(Node* n, const std::string& prefix, F& visit) {
-        if (!n) return;
+    static void prefixRec(Node* n, const std::string& prefix, F& visit, int& limit) {
+        if (!n || limit == 0) return;
         int cmp = n->key.compare(0, prefix.size(), prefix);
         if (cmp > 0) {
-            prefixRec(n->left, prefix, visit);
+            prefixRec(n->left, prefix, visit, limit);
         } else if (cmp < 0) {
-            prefixRec(n->right, prefix, visit);
+            prefixRec(n->right, prefix, visit, limit);
         } else {
-            prefixRec(n->left, prefix, visit);
+            prefixRec(n->left, prefix, visit, limit);
+            if (limit == 0) return;
             visit(n->key, n->value);
-            prefixRec(n->right, prefix, visit);
+            if (limit > 0) --limit;
+            prefixRec(n->right, prefix, visit, limit);
         }
     }
 
@@ -114,7 +116,7 @@ public:
     void inorder(F visit) { inorderRec(root, visit); }   // visit(const K&, V&) theo thứ tự tên
 
     template <typename F>
-    void prefixSearch(const std::string& prefix, F visit) { prefixRec(root, prefix, visit); }
+    void prefixSearch(const std::string& prefix, F visit, int limit = -1) { prefixRec(root, prefix, visit, limit); }
 
     int  height() const { return heightRec(root); }
     int  size() const { return count; }

@@ -26,7 +26,7 @@ void Menu::bookMenu() {
             case 4: findBookUI(); break;
             case 5: listBooksUI(false); break;
             case 6: listBooksUI(true); break;
-            case 7: notImplemented(8); break;
+            case 7: autocompleteUI(); break;
             case 8: importBooksUI(); break;
             case 9: exportBooksUI(); break;
         }
@@ -44,6 +44,10 @@ void Menu::printBook(const Book& b) {
     std::string cols[BOOK_COLS] = {b.isbn, b.title, b.author, b.category,
                                    std::to_string(b.year), std::to_string(b.quantity), std::to_string(b.available)};
     UI::printRow(cols, BOOK_WIDTHS, BOOK_COLS);
+}
+
+void Menu::printBookFooter() {
+    UI::printLine(BOOK_WIDTHS, BOOK_COLS);
 }
 
 // Nhập thông tin sách; old != nullptr: chế độ sửa, Enter để giữ giá trị cũ
@@ -116,7 +120,7 @@ void Menu::removeBookUI() {
     }
     printBookHeader();
     printBook(*cur);
-    UI::printLine(BOOK_WIDTHS, BOOK_COLS);
+    printBookFooter();
     if (!UI::confirm("Xac nhan xoa sach nay?")) return;
     commit(bookSvc.removeBook(isbn));
 }

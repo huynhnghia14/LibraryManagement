@@ -22,6 +22,7 @@ Library::Library(const std::string& dir)
 void Library::clearAll() {
     books.clear();
     byTitle.clear();
+    titleTrie.clear();
     readers.clear();
     tickets.clear();
     history.clear();
@@ -65,6 +66,8 @@ void Library::rebuildIndexes() {
     byTitle.clear();
     books.inorder([&](const std::string& isbn, Book& b) { byTitle.insert(Utils::normalize(b.title), isbn); });
     rebuildGraph();
+    titleTrie.clear();
+    books.inorder([&](const std::string& isbn, Book& b) { titleTrie.insert(b.title, *vertexOf.find(isbn)); });
 
     nextTicketNo = 1;
     tickets.forEach([&](const BorrowTicket& t) {
@@ -153,12 +156,24 @@ static void addBookVertex(Library& lib, const Book& b) {
 void Library::indexBook(const Book& b) {
     byTitle.insert(Utils::normalize(b.title), b.isbn);
     addBookVertex(*this, b);
+    titleTrie.insert(b.title, *vertexOf.find(b.isbn));
+}
+
+void Library::retitleBook(const std::string& isbn, const std::string& oldTitle, const std::string& newTitle) {
+    byTitle.remove(Utils::normalize(oldTitle), isbn);
+    byTitle.insert(Utils::normalize(newTitle), isbn);
+    int* u = vertexOf.find(isbn);
+    if (u) {
+        titleTrie.remove(oldTitle, *u);
+        titleTrie.insert(newTitle, *u);
+    }
 }
 
 void Library::unindexBook(const Book& b) {
     byTitle.remove(Utils::normalize(b.title), b.isbn);
     int* u = vertexOf.find(b.isbn);
     if (!u) return;
+    titleTrie.remove(b.title, *u);
     bookGraph.removeVertex(*u);
     DynamicArray<int>* same = byCategory.find(Utils::normalize(b.category));
     if (same) {

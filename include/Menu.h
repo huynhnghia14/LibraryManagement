@@ -30,6 +30,7 @@ class Menu {
     void exportBooksUI();
     void printBookHeader();
     void printBook(const Book& b);
+    void printBookFooter();
 
     // Quản lý độc giả (MenuReader.cpp)
     void readerMenu();
@@ -64,6 +65,8 @@ class Menu {
     void sameCategoryUI();
     void relatedUI();
     void groupsUI();
+    void autocompleteUI();                // Trie (dùng chung cho menu sách 1.7 và gợi ý 5.3)
+    void trieDemoUI();
     void printSuggestions(const DynamicArray<Suggestion>& list, const char* scoreLabel);
 
     // Hệ thống (MenuSystem.cpp)

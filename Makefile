@@ -1,6 +1,6 @@
 # Makefile – LibraryManagement (C++11)
 CXX      := g++
-CXXFLAGS := -std=c++11 -Wall -Wextra -Iinclude -MMD -MP
+CXXFLAGS := -std=c++11 -O2 -Wall -Wextra -Iinclude -MMD -MP
 SRC_DIR  := src
 BIN_DIR  := bin
 TEST_DIR := tests
@@ -34,9 +34,9 @@ $(BIN_DIR)/test_%: $(TEST_DIR)/test_%.cpp $(LIB_OBJS) | $(BIN_DIR)
 test: $(TEST_BINS)
 	@for t in $(TEST_BINS); do echo "== $$t"; ./$$t || exit 1; done
 
-# Đo hiệu năng (tối ưu -O2 để số liệu sát thực tế)
+# Đo hiệu năng
 $(BIN_DIR)/benchmark: $(TEST_DIR)/benchmark.cpp $(LIB_OBJS) | $(BIN_DIR)
-	$(CXX) $(CXXFLAGS) -O2 -o $@ $^
+	$(CXX) $(CXXFLAGS) -o $@ $^
 
 bench: $(BIN_DIR)/benchmark
 	./$(BIN_DIR)/benchmark
